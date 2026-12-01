@@ -9,17 +9,19 @@ services:
     networks:
       - monitoring
 
-  blackbox-exporter:
-    image: prom/blackbox-exporter
-    container_name: blackbox_exporter
-    restart: unless-stopped
+  blackbox:
+    image: prom/blackbox-exporter:latest
+    container_name: blackbox
+    command: [--config.file=/config/blackbox.yml]
+    ports:
+      - "9115:9115"
     volumes:
-      -
-    network:
+      - ./blackbox.yml:/config/blackbox.yml:ro
+    networks:
       - monitoring
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana-enterprise:latest
     container_name: grafana
     restart: unless-stopped
     environment:
@@ -38,6 +40,7 @@ services:
       - "443:443"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certificates:/etc/ssl/certificates:ro
     networks:
       - monitoring
 
