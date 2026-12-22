@@ -16,7 +16,17 @@ services:
     ports:
       - "9115:9115"
     volumes:
-      - ./blackbox.yml:/config/blackbox.yml:ro
+      - ./config/blackbox.yml:/config/blackbox.yml:ro
+    networks:
+      - monitoring
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: alertmanager
+    command: [--config.file=/config/alertmanager.yml]
+    restart: unless-stopped
+    volumes:
+      - ./config/alertmanager.yml:/config/alertmanager.yml
     networks:
       - monitoring
 
