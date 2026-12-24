@@ -11,6 +11,16 @@ scrape_configs:
       - targets:
         - "192.168.5.195:9100"
         - "192.168.5.196:9100"
+# Alertmanager Connection
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+# Alert Rules
+rule_files:
+  - /etc/prometheus/rules/*.yml
 
 # Check Proxy if Working (Resolving Names)
   - job_name: 'blackbox-http-proxy'
