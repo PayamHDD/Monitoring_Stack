@@ -1,0 +1,109 @@
+
+groups:
+  # 1. Target Availability
+  - name: availability-alerts
+    rules:
+      - alert: TargetDown
+        expr: probe_success == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Target is down"
+          description: "Target {{ $labels.instance }} is unreachable."
+
+  # 2. HTTP Monitoring
+  - name: http-alerts
+    rules:
+      - alert: HTTPResponseSlow
+        expr: probe_duration_seconds > 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow HTTP response"
+          description: "Response time for {{ $labels.instance }} exceeds 3 seconds."
+
+      - alert: HTTPStatusCodeError
+        expr: probe_http_status_code >= 400
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HTTP error detected"
+          description: "HTTP status code {{ $value }} for {{ $labels.instance }}."
+
+  # 3. SSL Certificate Monitoring
+  - name: ssl-alerts
+    rules:
+      - alert: SSLCertificateExpiringSoon
+        expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 < 30
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "SSL certificate expiring soon"
+          description: "Certificate for {{ $labels.instance }} expires in less than 30 days."
+
+      - alert: SSLCertificateExpired
+        expr: probe_ssl_earliest_cert_expiry < time()
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "SSL certificate expired"
+          description: "SSL certificate for {{ $labels.instance }} has expired."
+
+  # 4. Proxy Monitoring
+  - name: proxy-alerts
+    rules:
+      - alert: ProxyUnavailable
+        expr: probe_success{job="blackbox-tcp"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Proxy is unavailable"
+          description: "Proxy TCP connection failed: {{ $labels.instance }}."
+
+      - alert: ProxyRequestFailed
+        expr: probe_success{job="blackbox-http-proxy"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Proxy request failed"
+          description: "HTTP request through proxy failed for {{ $labels.instance }}."
+
+  # 5. Prometheus Monitoring
+  - name: prometheus-alerts
+    rules:
+      - alert: PrometheusTargetDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus target is down"
+          description: "Target {{ $labels.instance }} is unavailable."
+
+      - alert: PrometheusConfigReloadFailed
+        expr: prometheus_config_last_reload_successful == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus configuration reload failed"
+          description: "Prometheus failed to reload its configuration."
+
+  # 6. Alertmanager Monitoring
+  - name: alertmanager-alerts
+    rules:
+      - alert: AlertmanagerDown
+        expr: up{job="alertmanager"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Alertmanager is down"
+          description: "Alertmanager is unavailable."
